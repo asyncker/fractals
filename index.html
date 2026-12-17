@@ -444,64 +444,6 @@ let mathcode = `
     return s;
   }
   vec2 cpgamma(vec2 z) { return cinv(cinvpgamma(z, z)); }
-
-  vec2 cli(vec2 z) {
-    vec2 L = clog(z);
-    vec2 iL  = cinv(L);
-    vec2 iL2 = csq(iL);
-    vec2 iL3 = cmul(iL2, iL);
-    vec2 iL4 = csq(iL2);
-    vec2 iL5 = cmul(iL4, iL);
-    vec2 iL6 = cmul(iL3, iL3);
-    vec2 sum = vec2(1.0, 0.0);
-    sum = cadd(sum, iL);
-    sum = cadd(sum, (iL2* 2.0));
-    sum = cadd(sum, (iL3* 6.0));
-    sum = cadd(sum, (iL4* 24.0));
-    sum = cadd(sum, (iL5* 120.0));
-    sum = cadd(sum, (iL6* 720.0));
-    return cmul(cdiv(z, L), sum);
-  }
-
-  vec2 cprime1(vec2 z) {
-    return cexp(cmul(z, (clog(z) + clog(clog(z)) - vec2(1.0, 0.0))));
-  }
-
-  vec2 cs1(vec2 z) {
-    return vec2(1.0, 0.0) - cdiv(cprime1(vec2(0.5, 0.0) - z * 0.5), cprime1(z * 0.5));
-  }
-
-  vec2 primeP(vec2 z) {
-    vec2 L1 = clog(z);
-    vec2 L2 = clog(L1);
-    vec2 i1 = cdiv(vec2(1.0,0.0), L1);
-    vec2 i2 = cmul(i1,i1), i3 = cmul(i2,i1), i4 = cmul(i3,i1);
-    vec2 m2 = cmul(L2,L2), m3 = cmul(m2,L2), m4 = cmul(m3,L2);
-
-    vec2 s = L1 + L2 - vec2(1.0,0.0);
-    s += cmul(L2 - vec2(2.0,0.0), i1);
-    s -= 0.5      * cmul(m2 - 6.0*L2 + vec2(11.0,0.0), i2);
-    s += 0.1666666667 * cmul(2.0*m3 - 21.0*m2 + 84.0*L2 - vec2(131.0,0.0), i3);
-    s += 0.0833333333 * cmul(-3.0*m4 + 46.0*m3 - 294.0*m2 + 954.0*L2 - vec2(1333.0,0.0), i4);
-    return cmul(z, s);
-}
-
-float expm1_s(float x){                    // в GLSL нет expm1
-    if (abs(x) > 0.5) return exp(x) - 1.0;
-    return 2.0*exp(0.5*x)*sinh(0.5*x);     // устойчиво при малых x
-}
-
-// 1 - exp(d) без потери точности около нуля
-vec2 one_minus_exp(vec2 d){
-    float ex = exp(d.x), s = sin(0.5*d.y);
-    return vec2(2.0*ex*s*s - expm1_s(d.x), -ex*sin(d.y));
-}
-
-vec2 cs(vec2 z){
-    vec2 w  = 0.5*z;
-    vec2 w1 = vec2(0.5,0.0) - w;
-    return one_minus_exp(primeP(w1) - primeP(w));
-}
   
   vec2 gfunc(vec2 x) {
     if (length(x) < 0.1) {
